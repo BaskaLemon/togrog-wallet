@@ -1,5 +1,20 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator, Pressable, Text, TextInput, View, type TextInputProps } from 'react-native';
+import { ActivityIndicator, Pressable, Text, TextInput, View, type TextProps, type TextInputProps } from 'react-native';
+
+/** Space Grotesk, for headings and amounts. Loaded in the root layout. */
+export const DISPLAY_FONT = 'SpaceGrotesk_700Bold';
+
+export function Display({ style, ...props }: TextProps) {
+  return <Text {...props} style={[{ fontFamily: DISPLAY_FONT, letterSpacing: -0.5 }, style]} />;
+}
+
+const BUTTON = {
+  primary: { box: 'bg-ink active:bg-ink-soft', text: 'text-paper', spinner: '#fbf8f3' },
+  accent: { box: 'bg-saffron active:opacity-90', text: 'text-ink font-bold', spinner: '#101b33' },
+  dark: { box: 'bg-ink-soft active:opacity-90', text: 'text-paper', spinner: '#fbf8f3' },
+  secondary: { box: 'bg-white border border-stone-300 active:bg-stone-100', text: 'text-stone-800', spinner: '#101b33' },
+  danger: { box: 'bg-red-700 active:bg-red-600', text: 'text-white', spinner: '#ffffff' },
+} as const;
 
 export function Button({
   title,
@@ -11,18 +26,13 @@ export function Button({
 }: {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'danger';
+  variant?: keyof typeof BUTTON;
   loading?: boolean;
   disabled?: boolean;
   testID?: string;
 }) {
   const inactive = disabled || loading;
-  const bg =
-    variant === 'primary'
-      ? 'bg-brand-700 active:bg-brand-600'
-      : variant === 'danger'
-        ? 'bg-red-600 active:bg-red-500'
-        : 'bg-white border border-stone-300 active:bg-stone-100';
+  const style = BUTTON[variant];
   return (
     <Pressable
       accessibilityRole="button"
@@ -30,14 +40,12 @@ export function Button({
       onPress={onPress}
       disabled={inactive}
       testID={testID}
-      className={`h-12 flex-row items-center justify-center rounded-xl px-4 ${bg} ${inactive ? 'opacity-50' : ''}`}
+      className={`h-[52px] flex-row items-center justify-center rounded-2xl px-4 ${style.box} ${inactive ? 'opacity-50' : ''}`}
     >
       {loading ? (
-        <ActivityIndicator color={variant === 'secondary' ? '#065f46' : '#fff'} />
+        <ActivityIndicator color={style.spinner} />
       ) : (
-        <Text className={`text-base font-semibold ${variant === 'secondary' ? 'text-stone-800' : 'text-white'}`}>
-          {title}
-        </Text>
+        <Text className={`text-base font-semibold ${style.text}`}>{title}</Text>
       )}
     </Pressable>
   );
@@ -51,19 +59,19 @@ export function Field({
 }: TextInputProps & { label: string; error?: string | null; hint?: string }) {
   return (
     <View className="gap-1.5">
-      <Text className="text-sm font-medium text-stone-700">{label}</Text>
+      <Text className="text-sm font-semibold text-stone-800">{label}</Text>
       <TextInput
         accessibilityLabel={label}
-        placeholderTextColor="#a8a29e"
-        className={`h-12 rounded-xl border bg-white px-3.5 text-base text-stone-900 ${error ? 'border-red-500' : 'border-stone-300'}`}
+        placeholderTextColor="#8f93a3"
+        className={`h-[52px] rounded-2xl border bg-white px-4 text-base text-stone-900 ${error ? 'border-red-600' : 'border-stone-300'}`}
         {...input}
       />
       {error ? (
-        <Text accessibilityRole="alert" className="text-sm text-red-600">
+        <Text accessibilityRole="alert" className="text-sm text-red-700">
           {error}
         </Text>
       ) : hint ? (
-        <Text className="text-sm text-stone-500">{hint}</Text>
+        <Text className="text-sm text-stone-600">{hint}</Text>
       ) : null}
     </View>
   );
@@ -73,13 +81,13 @@ export function Banner({ tone, children }: { tone: 'error' | 'success'; children
   return (
     <View
       accessibilityRole={tone === 'error' ? 'alert' : 'summary'}
-      className={`rounded-xl px-4 py-3 ${tone === 'error' ? 'bg-red-50' : 'bg-brand-50'}`}
+      className={`rounded-2xl px-4 py-3 ${tone === 'error' ? 'bg-red-50' : 'bg-sky-50'}`}
     >
-      <Text className={`text-sm ${tone === 'error' ? 'text-red-700' : 'text-brand-700'}`}>{children}</Text>
+      <Text className={`text-sm ${tone === 'error' ? 'text-red-800' : 'text-sky-700'}`}>{children}</Text>
     </View>
   );
 }
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <View className={`rounded-2xl border border-stone-200 bg-white p-5 ${className}`}>{children}</View>;
+  return <View className={`rounded-3xl border border-stone-200 bg-white p-5 ${className}`}>{children}</View>;
 }

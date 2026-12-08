@@ -46,7 +46,7 @@ export default function RegisterScreen() {
           <Button title="Create wallet" onPress={submit} loading={busy} />
           <Text className="text-center text-stone-600">
             Already have one?{' '}
-            <Link href="/" className="font-semibold text-brand-700">
+            <Link href="/" className="font-semibold text-ink underline">
               Sign in
             </Link>
           </Text>

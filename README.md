@@ -4,6 +4,12 @@
 
 A digital wallet for Mongolian tögrög: sign up, top up, and send money to anyone by email or phone. Built solo as a full-stack portfolio project, with the parts a bank would actually care about: money that can't be spent twice, a ledger that always balances, and an audit trail.
 
+![Web dashboard: balance card, today's limits, recent activity](docs/screenshots/web-dashboard.jpg)
+
+![Phone app: home, confirm the recipient, password for a large transfer, receipt](docs/screenshots/mobile-send-flow.jpg)
+
+The look ("Ink & Saffron": deep ink, warm paper, one saffron accent from the gold of the Mongolian flag) was designed first as mockups, then built into both apps. Incoming money is blue rather than green, so it reads for colour-blind users too. Screenshots are of the real apps running against the real API.
+
 | App | Stack | What it is |
 | --- | --- | --- |
 | [`apps/api`](apps/api) | NestJS 12, Prisma 7, PostgreSQL | REST API: accounts, transfers, ledger, admin, audit log. Swagger docs at `/docs`. |

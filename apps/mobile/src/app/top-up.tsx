@@ -41,9 +41,9 @@ export default function TopUpScreen() {
             key={preset}
             accessibilityRole="button"
             onPress={() => setInput(String(preset))}
-            className={`flex-1 items-center rounded-xl border py-3 ${input === String(preset) ? 'border-brand-600 bg-brand-50' : 'border-stone-300 bg-white'}`}
+            className={`flex-1 items-center rounded-xl border py-3 ${input === String(preset) ? 'border-ink bg-ink' : 'border-stone-300 bg-white'}`}
           >
-            <Text className="font-semibold text-stone-800">{formatMNT(preset)}</Text>
+            <Text className={`font-semibold ${input === String(preset) ? 'text-paper' : 'text-stone-800'}`}>{formatMNT(preset)}</Text>
           </Pressable>
         ))}
       </View>
@@ -51,7 +51,7 @@ export default function TopUpScreen() {
       <Text className="rounded-xl bg-stone-100 p-3 text-xs text-stone-600">
         Demo mode: no card is charged. A real version would hand off to a payment provider here.
       </Text>
-      <Button title="Add money" onPress={submit} loading={busy} />
+      <Button title="Add money" variant="accent" onPress={submit} loading={busy} />
     </ScrollView>
   );
 }

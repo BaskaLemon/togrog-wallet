@@ -82,7 +82,10 @@ export class ApiClient {
       .filter(([, v]) => v !== undefined && v !== '')
       .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`)
       .join('&');
-    return this.fetchImpl(`${this.baseUrl}${path}${query ? `?${query}` : ''}`, {
+    // Called as a plain function, not as this.fetchImpl(...): browsers throw "Illegal invocation"
+    // when fetch runs with another object as `this`. React Native doesn't care, so only the web build broke.
+    const doFetch = this.fetchImpl;
+    return doFetch(`${this.baseUrl}${path}${query ? `?${query}` : ''}`, {
       method: options.method ?? 'GET',
       headers: {
         Accept: 'application/json',

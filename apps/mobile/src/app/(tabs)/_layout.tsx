@@ -1,24 +1,32 @@
+import { Feather } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
-import { Text, type ColorValue } from 'react-native';
+import type { ColorValue } from 'react-native';
+import { DISPLAY_FONT } from '@/components/ui';
 
-const icon = (glyph: string) =>
+type IconName = 'home' | 'send' | 'clock' | 'user';
+const icon = (name: IconName) =>
   function TabIcon({ color }: { color: ColorValue }) {
-    return <Text style={{ color, fontSize: 18 }}>{glyph}</Text>;
+    return <Feather name={name} size={22} color={color as string} />;
   };
 
 export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: '#065f46',
-        headerTitleStyle: { fontWeight: '600' },
-        sceneStyle: { backgroundColor: '#fafaf9' },
+        tabBarActiveTintColor: '#101b33',
+        tabBarInactiveTintColor: '#5e6579',
+        tabBarStyle: { backgroundColor: '#fbf8f3', borderTopColor: '#e4ddd0' },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+        headerStyle: { backgroundColor: '#f5f1ea' },
+        headerShadowVisible: false,
+        headerTitleStyle: { fontFamily: DISPLAY_FONT, color: '#101b33' },
+        sceneStyle: { backgroundColor: '#f5f1ea' },
       }}
     >
-      <Tabs.Screen name="home" options={{ title: 'Home', tabBarIcon: icon('⌂') }} />
-      <Tabs.Screen name="send" options={{ title: 'Send', tabBarIcon: icon('↗') }} />
-      <Tabs.Screen name="history" options={{ title: 'History', tabBarIcon: icon('☰') }} />
-      <Tabs.Screen name="account" options={{ title: 'Account', tabBarIcon: icon('◉') }} />
+      <Tabs.Screen name="home" options={{ title: 'Home', tabBarIcon: icon('home') }} />
+      <Tabs.Screen name="send" options={{ title: 'Send', tabBarIcon: icon('send') }} />
+      <Tabs.Screen name="history" options={{ title: 'History', tabBarIcon: icon('clock') }} />
+      <Tabs.Screen name="account" options={{ title: 'Account', tabBarIcon: icon('user') }} />
     </Tabs>
   );
 }

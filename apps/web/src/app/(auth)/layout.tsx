@@ -6,7 +6,7 @@ export default function AuthLayout({ children }: LayoutProps<'/'>) {
       <div className="mb-8">
         <Logo />
       </div>
-      <div className="w-full max-w-sm rounded-2xl border border-stone-200 bg-white p-8 shadow-sm">{children}</div>
+      <div className="w-full max-w-sm rounded-3xl border border-stone-200 bg-white p-8">{children}</div>
     </main>
   );
 }

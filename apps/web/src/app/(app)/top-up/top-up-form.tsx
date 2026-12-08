@@ -30,8 +30,8 @@ export function TopUpForm() {
             type="button"
             onClick={() => setAmount(String(preset))}
             className={cx(
-              'rounded-xl border px-3 py-2 text-sm font-semibold',
-              amount === String(preset) ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-stone-300 hover:bg-stone-100',
+              'min-h-11 rounded-xl border px-3 py-2 text-sm font-semibold',
+              amount === String(preset) ? 'border-ink bg-ink text-paper' : 'border-stone-300 bg-white hover:bg-stone-100',
             )}
           >
             {formatMNT(preset)}
@@ -48,7 +48,7 @@ export function TopUpForm() {
         from its webhook.
       </p>
 
-      <Button type="submit" disabled={pending || !key} className="w-full">
+      <Button type="submit" variant="accent" disabled={pending || !key} className="w-full">
         {pending ? 'Adding…' : 'Add money'}
       </Button>
     </form>

@@ -2,8 +2,8 @@ import Link from 'next/link';
 
 export function Logo({ href = '/' }: { href?: string }) {
   return (
-    <Link href={href} className="flex items-center gap-2 font-semibold tracking-tight text-stone-900">
-      <span aria-hidden className="grid size-8 place-items-center rounded-lg bg-brand-700 text-lg text-white">
+    <Link href={href} className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-ink">
+      <span aria-hidden className="grid size-9 place-items-center rounded-[10px] bg-ink font-sans text-lg text-saffron">
         ₮
       </span>
       Tögrög Wallet

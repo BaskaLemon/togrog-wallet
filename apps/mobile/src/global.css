@@ -1,11 +1,34 @@
 @import 'tailwindcss';
 @import 'uniwind';
 
+/* Ink & Saffron, the same palette as the web app. */
 @theme {
-  --color-brand-50: #ecfdf5;
-  --color-brand-100: #d1fae5;
-  --color-brand-300: #6ee7b7;
-  --color-brand-600: #047857;
-  --color-brand-700: #065f46;
-  --color-brand-900: #022c22;
+  --color-stone-50: #f5f1ea;
+  --color-stone-100: #efe9de;
+  --color-stone-200: #e4ddd0;
+  --color-stone-300: #c9bfae;
+  --color-stone-400: #8f93a3;
+  --color-stone-500: #5e6579;
+  --color-stone-600: #4a5368;
+  --color-stone-700: #2e3852;
+  --color-stone-800: #1d2a48;
+  --color-stone-900: #101b33;
+
+  --color-brand-50: #eef0f5;
+  --color-brand-100: #d9deea;
+  --color-brand-300: #f2b84b;
+  --color-brand-600: #26324f;
+  --color-brand-700: #101b33;
+  --color-brand-900: #101b33;
+
+  --color-ink: #101b33;
+  --color-ink-soft: #26324f;
+  --color-ink-muted: #b9c0d4;
+  --color-paper: #fbf8f3;
+  --color-saffron: #f2b84b;
+  --color-saffron-50: #fbefd6;
+  --color-saffron-900: #7a4a0e;
+  --color-sky: #1f56c7;
+  --color-sky-50: #e3ecfb;
+  --color-sky-700: #1a47a6;
 }

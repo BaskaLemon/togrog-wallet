@@ -24,8 +24,8 @@ export function AppNav({ showAdmin = false }: { showAdmin?: boolean }) {
             href={href}
             aria-current={active ? 'page' : undefined}
             className={cx(
-              'whitespace-nowrap rounded-lg px-3 py-2 font-medium',
-              active ? 'bg-brand-50 text-brand-700' : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900',
+              'whitespace-nowrap rounded-[10px] px-3.5 py-2.5 font-medium',
+              active ? 'bg-ink font-semibold text-paper' : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900',
             )}
           >
             {label}

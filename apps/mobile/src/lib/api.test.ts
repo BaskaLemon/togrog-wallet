@@ -111,6 +111,24 @@ describe('ApiClient', () => {
     await expect(login()).rejects.toThrow('Too many attempts. Wait a minute and try again.');
   });
 
+  it('calls the global fetch as a plain function, as browsers require', async () => {
+    const realFetch = globalThis.fetch;
+    // Browsers throw "Illegal invocation" when fetch runs with another object as `this`.
+    globalThis.fetch = jest.fn(function (this: unknown) {
+      if (this !== undefined && this !== globalThis) throw new TypeError('Illegal invocation');
+      return Promise.resolve(json(200, { ok: true }));
+    }) as unknown as typeof fetch;
+    try {
+      // Both ways the app can build a client: relying on the default, and passing fetch in.
+      await expect(new ApiClient('http://api', memoryStore(null)).request('/health', { auth: false })).resolves.toEqual({ ok: true });
+      await expect(
+        new ApiClient('http://api', memoryStore(null), globalThis.fetch).request('/health', { auth: false }),
+      ).resolves.toEqual({ ok: true });
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+
   it('refuses to call authenticated routes with no saved session', async () => {
     const api = new ApiClient('http://api', memoryStore(null), jest.fn() as unknown as typeof fetch);
     await expect(api.request('/wallet')).rejects.toMatchObject({ status: 401 });

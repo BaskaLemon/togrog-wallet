@@ -1,17 +1,55 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/space-grotesk";
 
-@theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --color-brand-50: #ecfdf5;
-  --color-brand-100: #d1fae5;
-  --color-brand-600: #047857;
-  --color-brand-700: #065f46;
-  --color-brand-900: #022c22;
+/*
+ * Ink & Saffron. Warm paper ground, deep ink surfaces, one saffron accent from the gold of the
+ * Mongolian flag. Incoming money is blue, not green, so it stays distinct for colour-blind users.
+ * The stone and brand scales are redefined, so every existing utility picks up the new look.
+ */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Inter Variable", ui-sans-serif, sans-serif;
+
+  --color-stone-50: #f5f1ea;
+  --color-stone-100: #efe9de;
+  --color-stone-200: #e4ddd0;
+  --color-stone-300: #c9bfae;
+  --color-stone-400: #8f93a3;
+  --color-stone-500: #5e6579;
+  --color-stone-600: #4a5368;
+  --color-stone-700: #2e3852;
+  --color-stone-800: #1d2a48;
+  --color-stone-900: #101b33;
+
+  --color-brand-50: #eef0f5;
+  --color-brand-100: #d9deea;
+  --color-brand-600: #26324f;
+  --color-brand-700: #101b33;
+  --color-brand-900: #101b33;
+
+  --color-ink: #101b33;
+  --color-ink-soft: #26324f;
+  --color-ink-muted: #b9c0d4;
+  --color-paper: #fbf8f3;
+  --color-saffron: #f2b84b;
+  --color-saffron-50: #fbefd6;
+  --color-saffron-700: #b8741a;
+  --color-saffron-900: #7a4a0e;
+  --color-sky: #1f56c7;
+  --color-sky-50: #e3ecfb;
+  --color-sky-300: #8fb2f5;
 }
 
 body {
   @apply bg-stone-50 text-stone-900 antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
 }
 
 /* Tabular digits keep amounts aligned in lists. */

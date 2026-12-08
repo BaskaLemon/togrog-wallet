@@ -1,0 +1,142 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  FROZEN
+}
+
+enum TransactionType {
+  TOP_UP
+  TRANSFER
+}
+
+model User {
+  id           String     @id @default(uuid()) @db.Uuid
+  email        String     @unique
+  phone        String?    @unique
+  fullName     String     @map("full_name")
+  passwordHash String     @map("password_hash")
+  role         Role       @default(CUSTOMER)
+  status       UserStatus @default(ACTIVE)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  account      Account?
+  transactions Transaction[] @relation("InitiatedBy")
+  auditLogs    AuditLog[]
+
+  @@map("users")
+}
+
+/// One wallet per user, plus system accounts (e.g. the top-up clearing account).
+/// Balances are whole tögrög (MNT has no minor unit in practice), stored as BIGINT.
+/// A CHECK constraint in the migration keeps customer balances from going negative.
+model Account {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String?  @unique @map("user_id") @db.Uuid
+  code      String?  @unique
+  balance   BigInt   @default(0)
+  currency  String   @default("MNT") @db.Char(3)
+  isSystem  Boolean  @default(false) @map("is_system")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user          User?         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  entries       LedgerEntry[]
+  outgoing      Transaction[] @relation("FromAccount")
+  incoming      Transaction[] @relation("ToAccount")
+
+  @@map("accounts")
+}
+
+model Transaction {
+  id             String          @id @default(uuid()) @db.Uuid
+  type           TransactionType
+  amount         BigInt
+  fromAccountId  String          @map("from_account_id") @db.Uuid
+  toAccountId    String          @map("to_account_id") @db.Uuid
+  initiatedById  String          @map("initiated_by_id") @db.Uuid
+  idempotencyKey String          @map("idempotency_key")
+  note           String?
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  fromAccount Account       @relation("FromAccount", fields: [fromAccountId], references: [id], onDelete: Restrict)
+  toAccount   Account       @relation("ToAccount", fields: [toAccountId], references: [id], onDelete: Restrict)
+  initiatedBy User          @relation("InitiatedBy", fields: [initiatedById], references: [id], onDelete: Restrict)
+  entries     LedgerEntry[]
+
+  @@unique([initiatedById, idempotencyKey])
+  @@index([fromAccountId, createdAt])
+  @@index([toAccountId, createdAt])
+  @@map("transactions")
+}
+
+/// Double-entry ledger: every transaction writes one debit (negative) and one credit (positive).
+model LedgerEntry {
+  id            String   @id @default(uuid()) @db.Uuid
+  transactionId String   @map("transaction_id") @db.Uuid
+  accountId     String   @map("account_id") @db.Uuid
+  amount        BigInt
+  balanceAfter  BigInt   @map("balance_after")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  transaction Transaction @relation(fields: [transactionId], references: [id], onDelete: Restrict)
+  account     Account     @relation(fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@index([accountId, createdAt, id])
+  @@map("ledger_entries")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  action     String
+  targetType String?  @map("target_type")
+  targetId   String?  @map("target_id")
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
+}
+
+/// Refresh tokens for @nestjs/authentication's TokenService. `id` is the SHA-256 of the token.
+model RefreshToken {
+  id              String    @id
+  familyId        String    @map("family_id")
+  userId          String    @map("user_id")
+  createdAt       DateTime  @map("created_at") @db.Timestamptz(3)
+  expiresAt       DateTime  @map("expires_at") @db.Timestamptz(3)
+  familyExpiresAt DateTime  @map("family_expires_at") @db.Timestamptz(3)
+  usedAt          DateTime? @map("used_at") @db.Timestamptz(3)
+  claims          Json?
+
+  @@index([familyId])
+  @@index([userId])
+  @@index([familyExpiresAt])
+  @@map("refresh_tokens")
+}
+
+model RevokedTokenFamily {
+  familyId        String    @id @map("family_id")
+  familyExpiresAt DateTime? @map("family_expires_at") @db.Timestamptz(3)
+  revokedAt       DateTime  @default(now()) @map("revoked_at") @db.Timestamptz(3)
+
+  @@index([familyExpiresAt])
+  @@map("revoked_token_families")
+}

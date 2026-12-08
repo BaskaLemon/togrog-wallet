@@ -1,0 +1,29 @@
+# Runs Postgres and the API locally: `docker compose up --build`, then open http://localhost:4000/docs
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: togrog
+      POSTGRES_PASSWORD: togrog
+      POSTGRES_DB: togrog
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U togrog"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./apps/api
+    environment:
+      DATABASE_URL: postgresql://togrog:togrog@db:5432/togrog
+      JWT_SECRET: ${JWT_SECRET:-local-dev-secret-change-me-32-bytes-min!!}
+      PORT: 3000
+      CORS_ORIGINS: http://localhost:3001
+    ports: ["4000:3000"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

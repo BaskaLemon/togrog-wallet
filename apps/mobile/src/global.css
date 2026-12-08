@@ -1,0 +1,11 @@
+@import 'tailwindcss';
+@import 'uniwind';
+
+@theme {
+  --color-brand-50: #ecfdf5;
+  --color-brand-100: #d1fae5;
+  --color-brand-300: #6ee7b7;
+  --color-brand-600: #047857;
+  --color-brand-700: #065f46;
+  --color-brand-900: #022c22;
+}

@@ -8,7 +8,7 @@ A digital wallet for Mongolian tögrög: sign up, top up, and send money to anyo
 | --- | --- | --- |
 | [`apps/api`](apps/api) | NestJS 12, Prisma 7, PostgreSQL | REST API: accounts, transfers, ledger, admin, audit log. Swagger docs at `/docs`. |
 | [`apps/web`](apps/web) | Next.js 16, TypeScript, Tailwind CSS | Web app. The Next.js server holds the session; the browser never sees a token. |
-| [`apps/mobile`](apps/mobile) | React Native (Expo), TypeScript, NativeWind | Android/iOS app on the same API. |
+| [`apps/mobile`](apps/mobile) | React Native (Expo SDK 58), TypeScript, Tailwind via Uniwind | Android/iOS app on the same API. Tokens in the device keychain. |
 
 ## How money moves
 
@@ -30,6 +30,7 @@ The database is the last line of defence: `CHECK` constraints refuse a negative 
 | API end to end | Vitest + Supertest, real Postgres | **25 transfers fired in parallel at a balance that covers 10: exactly 10 succeed, the balance ends at 0.** Ten copies of one idempotent request charge once. Opposite-direction transfers don't deadlock. Refresh-token rotation and theft detection. The books balance after every suite. |
 | Token store contract | `@nestjs/authentication/testing` | The framework's own contract suite, including concurrency cases, run against the Postgres refresh-token store |
 | Web end to end | Playwright, real API and database | Sign up → top up → pay a friend by phone → both see it; silent token refresh; admin freezes an account and the user is signed out |
+| Mobile | Jest + React Native Testing Library | Concurrent requests share one token refresh; the Send screen's review → send → receipt flow; a failed send retries with the same idempotency key |
 
 CI runs all of it on every push, after checking that the hand-written SQL migration matches `schema.prisma` exactly.
 

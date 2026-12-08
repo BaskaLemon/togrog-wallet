@@ -1,0 +1,49 @@
+{
+  "expo": {
+    "name": "T\u00f6gr\u00f6g Wallet",
+    "slug": "togrog-wallet",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "togrog",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "mn.togrog.wallet",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "mn.togrog.wallet",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#022C22",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "allowBackup": false
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#022C22",
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 96
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "router": {}
+    }
+  }
+}

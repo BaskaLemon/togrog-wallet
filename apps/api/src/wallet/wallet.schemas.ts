@@ -16,6 +16,8 @@ export const transferSchema = z
     toPhone: z.string().regex(/^\d{8}$/).optional(),
     amount: z.number().int().positive().max(1_000_000_000),
     note: z.string().trim().max(140).optional(),
+    // Only needed at or above STEP_UP_THRESHOLD. Never stored or logged.
+    password: z.string().min(1).max(128).optional(),
     idempotencyKey,
   })
   .refine((b) => Boolean(b.toEmail) !== Boolean(b.toPhone), {

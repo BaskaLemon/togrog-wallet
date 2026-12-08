@@ -15,6 +15,10 @@ export interface Wallet {
   currency: string;
   dailyLimit: number;
   sentToday: number;
+  dailyTopUpLimit: number;
+  toppedUpToday: number;
+  /** Transfers at or above this need the password again. */
+  stepUpThreshold: number;
 }
 
 export interface HistoryItem {

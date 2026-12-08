@@ -71,6 +71,27 @@ describe('Send screen', () => {
     expect(keys[0]).toBe(keys[1]);
   });
 
+  it('asks for the password when the API wants it, then sends it with the same key', async () => {
+    mockRequest
+      .mockResolvedValueOnce({ name: 'Saraa D.' })
+      .mockRejectedValueOnce(new ApiError(403, 'Enter your password to send 500,000 ₮ or more', 'STEP_UP_REQUIRED'))
+      .mockResolvedValueOnce({ transactionId: 't1', amount: 600000, balance: 0, replayed: false });
+    await render(<SendScreen />);
+    await fillAndReview('saraa@test.mn', '600000');
+    await screen.findByTestId('recipient-name');
+    expect(screen.queryByLabelText('Your password')).toBeNull();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Send' }));
+    expect(await screen.findByText('Enter your password to send 500,000 ₮ or more')).toBeTruthy();
+    await fireEvent.changeText(screen.getByLabelText('Your password'), 'correct-horse-battery');
+    await fireEvent.press(screen.getByRole('button', { name: 'Send' }));
+    await screen.findByText('Sent 600,000 ₮ to Saraa D.');
+
+    const sends = mockRequest.mock.calls.filter(([path]) => path === '/wallet/transfers').map(([, opts]) => opts.body);
+    expect(sends[0].password).toBeUndefined();
+    expect(sends[1]).toMatchObject({ password: 'correct-horse-battery', idempotencyKey: sends[0].idempotencyKey });
+  });
+
   it('shows the API reason when a transfer is refused', async () => {
     mockRequest
       .mockResolvedValueOnce({ name: 'Saraa D.' })

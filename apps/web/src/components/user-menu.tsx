@@ -1,4 +1,4 @@
-import { logout } from '@/app/actions/auth';
+import { logout, logoutEverywhere } from '@/app/actions/auth';
 import { getCurrentUser } from '@/lib/dal';
 import { AppNav } from './app-nav';
 
@@ -13,6 +13,15 @@ export async function SessionNav() {
         <form action={logout}>
           <button type="submit" className="rounded-lg px-3 py-2 font-medium text-stone-600 hover:bg-stone-100">
             Sign out
+          </button>
+        </form>
+        <form action={logoutEverywhere}>
+          <button
+            type="submit"
+            title="Signs out this browser, other browsers and the phone app"
+            className="rounded-lg px-3 py-2 font-medium text-stone-600 hover:bg-stone-100"
+          >
+            Sign out everywhere
           </button>
         </form>
       </div>

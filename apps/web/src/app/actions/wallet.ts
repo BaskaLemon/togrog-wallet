@@ -24,7 +24,7 @@ const amountSchema = z.coerce
 function failure(error: unknown): FormState {
   if (error instanceof ApiError) {
     if (error.status === 401) redirect('/login');
-    if (error.status < 500) return { error: error.message };
+    if (error.status < 500) return { error: error.message, code: error.code };
   }
   throw error;
 }
@@ -53,6 +53,7 @@ export async function sendMoney(_prev: FormState, formData: FormData): Promise<F
   }
 
   const note = String(formData.get('note') ?? '').trim() || undefined;
+  const password = String(formData.get('password') ?? '') || undefined;
   const r = recipient.data;
   try {
     const result = await actionApi<MoveResult>('/wallet/transfers', {
@@ -61,6 +62,7 @@ export async function sendMoney(_prev: FormState, formData: FormData): Promise<F
         ...('email' in r ? { toEmail: r.email } : { toPhone: r.phone }),
         amount: amount.data,
         note,
+        password,
         idempotencyKey: String(formData.get('idempotencyKey')),
       },
     });

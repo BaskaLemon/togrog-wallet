@@ -96,7 +96,10 @@ export class ApiClient {
   private async parse<T>(res: Response): Promise<T> {
     if (res.status === 204) return undefined as T;
     const data = await res.json().catch(() => ({}));
-    if (res.status === 429) throw new ApiError(429, 'Too many attempts. Wait a minute and try again.');
+    // A locked account explains itself; the general rate limit gets a generic message.
+    if (res.status === 429 && data.code !== 'ACCOUNT_LOCKED') {
+      throw new ApiError(429, 'Too many attempts. Wait a minute and try again.');
+    }
     if (!res.ok) {
       const message = Array.isArray(data.message) ? data.message.join('. ') : (data.message ?? 'Something went wrong');
       throw new ApiError(res.status, message, data.code);

@@ -7,6 +7,8 @@ export type AuditAction =
   | 'auth.login'
   | 'auth.login_failed'
   | 'auth.logout'
+  | 'auth.logout_all'
+  | 'auth.login_blocked'
   | 'auth.refresh_token_reused'
   | 'wallet.top_up'
   | 'wallet.transfer'

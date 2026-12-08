@@ -112,6 +112,7 @@ model AuditLog {
 
   @@index([createdAt])
   @@index([actorId, createdAt])
+  @@index([action, createdAt]) // per-account login lockout
   @@map("audit_logs")
 }
 

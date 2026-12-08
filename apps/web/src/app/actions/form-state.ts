@@ -1,5 +1,7 @@
 export type FormState = {
   error?: string;
+  /** The API's error code, e.g. STEP_UP_REQUIRED, so a form can react to it. */
+  code?: string;
   fieldErrors?: Record<string, string>;
   success?: string;
   data?: Record<string, unknown>;

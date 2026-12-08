@@ -5,12 +5,16 @@
 
 export const MNT_MAX_SAFE = BigInt(Number.MAX_SAFE_INTEGER);
 
-export type TransferCheck =
-  | { ok: true }
-  | {
-      ok: false;
-      reason: 'SAME_ACCOUNT' | 'SENDER_FROZEN' | 'RECIPIENT_FROZEN' | 'INSUFFICIENT_FUNDS' | 'DAILY_LIMIT';
-    };
+export type RejectReason =
+  | 'SAME_ACCOUNT'
+  | 'SENDER_FROZEN'
+  | 'RECIPIENT_FROZEN'
+  | 'INSUFFICIENT_FUNDS'
+  | 'DAILY_LIMIT'
+  | 'TOP_UP_DAILY_LIMIT';
+
+export type TransferCheck = { ok: true } | { ok: false; reason: Exclude<RejectReason, 'TOP_UP_DAILY_LIMIT'> };
+export type TopUpCheck = { ok: true } | { ok: false; reason: 'SENDER_FROZEN' | 'TOP_UP_DAILY_LIMIT' };
 
 export interface TransferFacts {
   amount: bigint;
@@ -30,6 +34,13 @@ export function checkTransfer(f: TransferFacts): TransferCheck {
   if (!f.recipientActive) return { ok: false, reason: 'RECIPIENT_FROZEN' };
   if (f.senderBalance < f.amount) return { ok: false, reason: 'INSUFFICIENT_FUNDS' };
   if (f.sentToday + f.amount > f.dailyLimit) return { ok: false, reason: 'DAILY_LIMIT' };
+  return { ok: true };
+}
+
+/** Decides whether a card top-up may go ahead, given the wallet's top-ups today read under its row lock. */
+export function checkTopUp(f: { amount: bigint; active: boolean; toppedUpToday: bigint; dailyTopUpLimit: bigint }): TopUpCheck {
+  if (!f.active) return { ok: false, reason: 'SENDER_FROZEN' };
+  if (f.toppedUpToday + f.amount > f.dailyTopUpLimit) return { ok: false, reason: 'TOP_UP_DAILY_LIMIT' };
   return { ok: true };
 }
 

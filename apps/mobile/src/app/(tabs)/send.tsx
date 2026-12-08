@@ -18,6 +18,9 @@ export default function SendScreen() {
   const [note, setNote] = useState('');
   const [name, setName] = useState<string | null>(null);
   const [errors, setErrors] = useState<{ recipient?: string; amount?: string; form?: string }>({});
+  // Large transfers need the password again. The API says so (STEP_UP_REQUIRED) and we ask for it here.
+  const [needsPassword, setNeedsPassword] = useState(false);
+  const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<MoveResult | null>(null);
 
@@ -53,11 +56,18 @@ export default function SendScreen() {
     try {
       const res = await api.request<MoveResult>('/wallet/transfers', {
         method: 'POST',
-        body: { ...recipient, amount, note: note.trim() || undefined, idempotencyKey: key },
+        body: { ...recipient, amount, note: note.trim() || undefined, ...(password ? { password } : {}), idempotencyKey: key },
       });
+      setPassword('');
       setResult(res);
       setStep('done');
     } catch (e) {
+      if (e instanceof ApiError && (e.code === 'STEP_UP_REQUIRED' || e.code === 'STEP_UP_FAILED')) {
+        setNeedsPassword(true);
+        setPassword('');
+        setErrors({ form: e.message });
+        return;
+      }
       // Keep the same key: if the request actually went through, retrying returns it instead of paying twice.
       setErrors({ form: e instanceof ApiError ? e.message : 'Connection lost. Tap Send again; you will not be charged twice.' });
     } finally {
@@ -74,6 +84,8 @@ export default function SendScreen() {
     setName(null);
     setErrors({});
     setResult(null);
+    setNeedsPassword(false);
+    setPassword('');
   };
 
   if (step === 'done' && result) {
@@ -115,7 +127,18 @@ export default function SendScreen() {
               </Text>
               {note.trim() ? <Text className="mt-2 text-stone-600">“{note.trim()}”</Text> : null}
             </View>
-            <Button title="Send" onPress={send} loading={busy} />
+            {needsPassword && (
+              <Field
+                label="Your password"
+                hint="Needed for large payments, so nobody else can empty your wallet"
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry
+                autoCapitalize="none"
+                autoComplete="current-password"
+              />
+            )}
+            <Button title="Send" onPress={send} loading={busy} disabled={needsPassword && !password} />
             <Button title="Edit" variant="secondary" onPress={() => setStep('form')} disabled={busy} />
           </>
         )}

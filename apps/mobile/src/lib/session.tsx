@@ -13,6 +13,8 @@ interface SessionValue {
   signIn(email: string, password: string): Promise<void>;
   register(input: { fullName: string; email: string; phone?: string; password: string }): Promise<void>;
   signOut(): Promise<void>;
+  /** Revokes every session of this user, on every device, then signs out here. */
+  signOutEverywhere(): Promise<void>;
 }
 
 const SessionContext = createContext<SessionValue | null>(null);
@@ -80,9 +82,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setStatus('signedOut');
   }, [api]);
 
+  const signOutEverywhere = useCallback(async () => {
+    await api.request('/me/sign-out-everywhere', { method: 'POST' }).catch(() => undefined);
+    await signOut();
+  }, [api, signOut]);
+
   const value = useMemo(
-    () => ({ status, user, api, signIn, register, signOut }),
-    [status, user, api, signIn, register, signOut],
+    () => ({ status, user, api, signIn, register, signOut, signOutEverywhere }),
+    [status, user, api, signIn, register, signOut, signOutEverywhere],
   );
   return <SessionContext value={value}>{children}</SessionContext>;
 }

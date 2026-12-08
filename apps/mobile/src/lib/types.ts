@@ -22,6 +22,9 @@ export interface Wallet {
   currency: string;
   dailyLimit: number;
   sentToday: number;
+  dailyTopUpLimit: number;
+  toppedUpToday: number;
+  stepUpThreshold: number;
 }
 
 export interface HistoryItem {

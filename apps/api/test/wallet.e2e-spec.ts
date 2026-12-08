@@ -148,8 +148,8 @@ describe('Wallet (e2e)', () => {
         .send({ status: 'FROZEN', reason: 'Reported card fraud' })
         .expect(200);
 
-      const res = await send(victim, { toEmail: friend.email, amount: 1_000 }).expect(403);
-      expect(res.body.code).toBe('SENDER_FROZEN');
+      // Their access token stops working at once, and their refresh token is revoked.
+      await send(victim, { toEmail: friend.email, amount: 1_000 }).expect(401);
       await http().post('/auth/refresh').send({ refreshToken: victim.refreshToken }).expect(401);
 
       // Nobody can send money into a frozen account either.

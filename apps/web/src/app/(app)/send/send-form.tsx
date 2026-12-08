@@ -6,10 +6,14 @@ import { Alert, Button, Field, Input } from '@/components/ui';
 import { useIdempotencyKey } from '@/components/use-idempotency-key';
 import { formatMNT } from '@/lib/format';
 
-function SendForm({ onReset }: { onReset: () => void }) {
+function SendForm({ onReset, stepUpThreshold }: { onReset: () => void; stepUpThreshold: number }) {
   const [key] = useIdempotencyKey();
   const [state, action, pending] = useActionState(sendMoney, undefined);
   const [recipient, setRecipient] = useState('');
+  const [amount, setAmount] = useState('');
+  // Large transfers need the password again; also shown if the API asks for it.
+  const needsPassword =
+    Number(amount) >= stepUpThreshold || state?.code === 'STEP_UP_REQUIRED' || state?.code === 'STEP_UP_FAILED';
   const [preview, setPreview] = useState<{ name?: string; error?: string }>({});
   const [checking, startCheck] = useTransition();
 
@@ -75,8 +79,21 @@ function SendForm({ onReset }: { onReset: () => void }) {
       )}
 
       <Field label="Amount (₮)" error={state?.fieldErrors?.amount}>
-        <Input name="amount" inputMode="numeric" placeholder="10000" aria-invalid={!!state?.fieldErrors?.amount} />
+        <Input
+          name="amount"
+          inputMode="numeric"
+          placeholder="10000"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          aria-invalid={!!state?.fieldErrors?.amount}
+        />
       </Field>
+
+      {needsPassword && (
+        <Field label="Your password" hint={`Needed for ${formatMNT(stepUpThreshold)} or more, so nobody else can empty your wallet`}>
+          <Input name="password" type="password" autoComplete="current-password" required />
+        </Field>
+      )}
 
       <Field label="Note (optional)">
         <Input name="note" maxLength={140} placeholder="Lunch, rent, birthday…" />
@@ -90,7 +107,7 @@ function SendForm({ onReset }: { onReset: () => void }) {
 }
 
 /** Remounting the form gives every new payment a fresh idempotency key and a clean state. */
-export function SendFlow() {
+export function SendFlow({ stepUpThreshold }: { stepUpThreshold: number }) {
   const [attempt, setAttempt] = useState(0);
-  return <SendForm key={attempt} onReset={() => setAttempt((n) => n + 1)} />;
+  return <SendForm key={attempt} stepUpThreshold={stepUpThreshold} onReset={() => setAttempt((n) => n + 1)} />;
 }

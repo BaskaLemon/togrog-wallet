@@ -12,6 +12,15 @@ const envSchema = z.object({
     .transform((value) => value.split(',').map((origin) => origin.trim()).filter(Boolean)),
   DAILY_TRANSFER_LIMIT: z.coerce.number().int().positive().default(5_000_000),
   MAX_TOP_UP: z.coerce.number().int().positive().default(1_000_000),
+  // Total card top-ups per wallet per Ulaanbaatar day.
+  DAILY_TOP_UP_LIMIT: z.coerce.number().int().positive().default(3_000_000),
+  // Transfers at or above this amount need the account password again.
+  STEP_UP_THRESHOLD: z.coerce.number().int().positive().default(500_000),
+  // Per-account lockout: this many failed passwords within LOGIN_LOCK_MINUTES locks sign-in for that email.
+  LOGIN_MAX_FAILURES: z.coerce.number().int().positive().default(5),
+  LOGIN_LOCK_MINUTES: z.coerce.number().int().positive().default(15),
+  // Swagger UI at /docs. Off in production unless turned on.
+  ENABLE_DOCS: z.enum(['true', 'false']).optional(),
   // Sign-in and sign-up attempts per client per minute.
   AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(5),
   // Express "trust proxy": set when the API sits behind the web app or a load balancer, so

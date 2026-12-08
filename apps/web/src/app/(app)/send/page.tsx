@@ -20,6 +20,11 @@ async function Available() {
   );
 }
 
+async function Flow() {
+  const wallet = await guarded(() => api<Wallet>('/wallet'));
+  return <SendFlow stepUpThreshold={wallet.stepUpThreshold} />;
+}
+
 export default function SendPage() {
   return (
     <div className="mx-auto max-w-md space-y-4">
@@ -30,7 +35,9 @@ export default function SendPage() {
         </Suspense>
       </div>
       <Card>
-        <SendFlow />
+        <Suspense fallback={<Skeleton className="h-80" />}>
+          <Flow />
+        </Suspense>
       </Card>
     </div>
   );

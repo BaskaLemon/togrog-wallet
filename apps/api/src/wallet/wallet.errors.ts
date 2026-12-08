@@ -1,7 +1,5 @@
 import { ConflictException, ForbiddenException, type HttpException, UnprocessableEntityException } from '@nestjs/common';
-import type { TransferCheck } from './money.js';
-
-type Reason = Extract<TransferCheck, { ok: false }>['reason'];
+import type { RejectReason as Reason } from './money.js';
 
 const MESSAGES: Record<Reason, string> = {
   SAME_ACCOUNT: 'You cannot send money to yourself',
@@ -9,6 +7,7 @@ const MESSAGES: Record<Reason, string> = {
   RECIPIENT_FROZEN: 'The recipient cannot receive money right now',
   INSUFFICIENT_FUNDS: 'Insufficient balance',
   DAILY_LIMIT: 'This transfer would exceed your daily limit',
+  TOP_UP_DAILY_LIMIT: 'This top-up would exceed your daily top-up limit',
 };
 
 /** Maps a rejected transfer to an HTTP error with a stable `code` clients can switch on. */

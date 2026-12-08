@@ -18,6 +18,7 @@ services:
     environment:
       DATABASE_URL: postgresql://togrog:togrog@db:5432/togrog
       JWT_SECRET: ${JWT_SECRET:-local-dev-secret-change-me-32-bytes-min!!}
+      ENABLE_DOCS: "true" # local only; production images keep /docs off
       PORT: 3000
       CORS_ORIGINS: http://localhost:3001
     ports: ["4000:3000"]

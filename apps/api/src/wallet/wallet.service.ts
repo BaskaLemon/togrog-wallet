@@ -5,7 +5,8 @@ import { AuditService } from '../audit/audit.service.js';
 import { Prisma, type TransactionType } from '../generated/prisma/client.js';
 import type { AuthUser } from '../users/user.types.js';
 import type { Env } from '../config/env.js';
-import { checkTransfer, lockOrder, startOfDayUlaanbaatar, toSafeNumber } from './money.js';
+import { checkTopUp, checkTransfer, lockOrder, startOfDayUlaanbaatar, toSafeNumber } from './money.js';
+import { StepUpService } from '../auth/step-up.service.js';
 import { idempotencyMismatch, transferRejected, TransferRejectedError } from './wallet.errors.js';
 import type { HistoryQuery, RecipientQuery, TopUpBody, TransferBody } from './wallet.schemas.js';
 
@@ -27,25 +28,34 @@ interface LockedAccount {
 export class WalletService {
   private readonly dailyLimit: bigint;
   private readonly maxTopUp: number;
+  private readonly dailyTopUpLimit: bigint;
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly stepUp: StepUpService,
     config: ConfigService<Env, true>,
   ) {
     this.dailyLimit = BigInt(config.get('DAILY_TRANSFER_LIMIT', { infer: true }));
     this.maxTopUp = config.get('MAX_TOP_UP', { infer: true });
+    this.dailyTopUpLimit = BigInt(config.get('DAILY_TOP_UP_LIMIT', { infer: true }));
   }
 
   async getWallet(user: AuthUser) {
     const account = await this.requireAccount(user.id);
-    const sentToday = await this.sentToday(this.prisma, account.id);
+    const [sentToday, toppedUpToday] = await Promise.all([
+      this.sentToday(this.prisma, account.id),
+      this.toppedUpToday(this.prisma, account.id),
+    ]);
     return {
       accountId: account.id,
       balance: toSafeNumber(account.balance),
       currency: account.currency,
       dailyLimit: toSafeNumber(this.dailyLimit),
       sentToday: toSafeNumber(sentToday),
+      dailyTopUpLimit: toSafeNumber(this.dailyTopUpLimit),
+      toppedUpToday: toSafeNumber(toppedUpToday),
+      stepUpThreshold: this.stepUp.threshold,
     };
   }
 
@@ -85,6 +95,7 @@ export class WalletService {
   }
 
   async transfer(user: AuthUser, body: TransferBody) {
+    await this.stepUp.verify(user, body.amount, body.password);
     const sender = await this.requireAccount(user.id);
     const recipient = await this.prisma.user.findFirst({
       where: body.toEmail ? { email: body.toEmail } : { phone: body.toPhone },
@@ -206,8 +217,15 @@ export class WalletService {
             dailyLimit: this.dailyLimit,
           });
           if (!check.ok) throw new TransferRejectedError(check.reason);
-        } else if (to.user_status !== 'ACTIVE') {
-          throw new TransferRejectedError('SENDER_FROZEN');
+        } else {
+          // Top-ups lock the wallet's row too, so two at once can't both slip under the daily cap.
+          const check = checkTopUp({
+            amount: input.amount,
+            active: to.user_status === 'ACTIVE',
+            toppedUpToday: await this.toppedUpToday(tx, to.id),
+            dailyTopUpLimit: this.dailyTopUpLimit,
+          });
+          if (!check.ok) throw new TransferRejectedError(check.reason);
         }
 
         const [{ balance: fromBalance }] = await tx.$queryRaw<{ balance: bigint }[]>`
@@ -298,6 +316,14 @@ export class WalletService {
   private async sentToday(db: Prisma.TransactionClient, accountId: string): Promise<bigint> {
     const result = await db.transaction.aggregate({
       where: { fromAccountId: accountId, type: 'TRANSFER', createdAt: { gte: startOfDayUlaanbaatar(new Date()) } },
+      _sum: { amount: true },
+    });
+    return result._sum.amount ?? 0n;
+  }
+
+  private async toppedUpToday(db: Prisma.TransactionClient, accountId: string): Promise<bigint> {
+    const result = await db.transaction.aggregate({
+      where: { toAccountId: accountId, type: 'TOP_UP', createdAt: { gte: startOfDayUlaanbaatar(new Date()) } },
       _sum: { amount: true },
     });
     return result._sum.amount ?? 0n;

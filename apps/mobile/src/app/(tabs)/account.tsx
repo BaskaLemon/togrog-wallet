@@ -3,7 +3,7 @@ import { Button, Card } from '@/components/ui';
 import { useSession } from '@/lib/session';
 
 export default function AccountScreen() {
-  const { user, signOut } = useSession();
+  const { user, signOut, signOutEverywhere } = useSession();
   return (
     <View className="gap-4 p-4">
       <Card>
@@ -14,6 +14,8 @@ export default function AccountScreen() {
         )}
       </Card>
       <Button title="Sign out" variant="secondary" onPress={signOut} />
+      <Button title="Sign out on all devices" variant="secondary" onPress={signOutEverywhere} />
+      <Text className="px-1 text-sm text-stone-600">Lost a phone or signed in somewhere public? This ends every session.</Text>
     </View>
   );
 }

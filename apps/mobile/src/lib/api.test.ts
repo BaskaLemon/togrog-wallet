@@ -98,6 +98,19 @@ describe('ApiClient', () => {
     await expect(api.request('/wallet/transfers')).rejects.toThrow('amount: Too small. note: Too long');
   });
 
+  it("shows a locked account's own message, but a generic one for the plain rate limit", async () => {
+    const store = memoryStore(null);
+    const fetchImpl = jest
+      .fn()
+      .mockResolvedValueOnce(json(429, { message: 'Too many wrong passwords. Try again in 15 minutes.', code: 'ACCOUNT_LOCKED' }))
+      .mockResolvedValueOnce(json(429, { message: 'ThrottlerException: Too Many Requests' }));
+    const api = new ApiClient('http://api', store, fetchImpl);
+    const login = () => api.request('/auth/login', { method: 'POST', body: {}, auth: false });
+
+    await expect(login()).rejects.toMatchObject({ status: 429, code: 'ACCOUNT_LOCKED', message: expect.stringContaining('15 minutes') });
+    await expect(login()).rejects.toThrow('Too many attempts. Wait a minute and try again.');
+  });
+
   it('refuses to call authenticated routes with no saved session', async () => {
     const api = new ApiClient('http://api', memoryStore(null), jest.fn() as unknown as typeof fetch);
     await expect(api.request('/wallet')).rejects.toMatchObject({ status: 401 });

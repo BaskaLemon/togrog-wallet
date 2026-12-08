@@ -3,7 +3,7 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { ApiError, publicApi } from '@/lib/api';
+import { actionApi, ApiError, publicApi } from '@/lib/api';
 import { REFRESH_COOKIE, clearSessionCookies, writeSessionCookies, type TokenPair } from '@/lib/session-cookies';
 import { safeNext, type FormState } from './form-state';
 
@@ -34,7 +34,8 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
     const tokens = await publicApi<TokenPair>('/auth/login', { method: 'POST', body: parsed.data });
     writeSessionCookies(await cookies(), tokens);
   } catch (error) {
-    if (error instanceof ApiError && (error.status === 401 || error.status === 429)) {
+    // 401 wrong password, 403 frozen account, 429 locked or rate-limited.
+    if (error instanceof ApiError && [401, 403, 429].includes(error.status)) {
       return { error: error.message };
     }
     throw error;
@@ -54,6 +55,14 @@ export async function register(_prev: FormState, formData: FormData): Promise<Fo
     throw error;
   }
   redirect('/dashboard');
+}
+
+/** Revokes every session of this user (other browsers, the phone app), then this one. */
+export async function logoutEverywhere() {
+  const store = await cookies();
+  await actionApi('/me/sign-out-everywhere', { method: 'POST' }).catch(() => undefined);
+  clearSessionCookies(store);
+  redirect('/login');
 }
 
 export async function logout() {

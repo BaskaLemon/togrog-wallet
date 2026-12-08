@@ -1,4 +1,4 @@
-import { checkTransfer, lockOrder, startOfDayUlaanbaatar, toSafeNumber, type TransferFacts } from './money.js';
+import { checkTopUp, checkTransfer, lockOrder, startOfDayUlaanbaatar, toSafeNumber, type TransferFacts } from './money.js';
 import { maskName } from './wallet.service.js';
 
 const base: TransferFacts = {
@@ -11,6 +11,15 @@ const base: TransferFacts = {
   sentToday: 0n,
   dailyLimit: 10_000n,
 };
+
+describe('checkTopUp', () => {
+  const t = { amount: 400n, active: true, toppedUpToday: 600n, dailyTopUpLimit: 1_000n };
+  it('allows a top-up up to the exact daily cap', () => expect(checkTopUp(t)).toEqual({ ok: true }));
+  it('refuses one tögrög past the cap', () =>
+    expect(checkTopUp({ ...t, amount: 401n })).toEqual({ ok: false, reason: 'TOP_UP_DAILY_LIMIT' }));
+  it('refuses a frozen wallet first', () =>
+    expect(checkTopUp({ ...t, active: false, amount: 9_999n })).toEqual({ ok: false, reason: 'SENDER_FROZEN' }));
+});
 
 describe('checkTransfer', () => {
   it('allows a normal transfer', () => {

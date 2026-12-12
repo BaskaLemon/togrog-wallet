@@ -25,8 +25,7 @@
     "db:check-drift": "prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code",
     "seed": "bun scripts/seed.ts",
     "typecheck": "tsc --noEmit",
-    "postinstall": "prisma generate",
-    "vercel-build": "prisma migrate deploy && nest build"
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@nestjs/authentication": "^1.0.0",

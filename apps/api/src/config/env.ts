@@ -19,6 +19,8 @@ const envSchema = z.object({
   // Per-account lockout: this many failed passwords within LOGIN_LOCK_MINUTES locks sign-in for that email.
   LOGIN_MAX_FAILURES: z.coerce.number().int().positive().default(5),
   LOGIN_LOCK_MINUTES: z.coerce.number().int().positive().default(15),
+  // Path every route lives under, e.g. "api" when the web app and API share one domain on Vercel.
+  API_PREFIX: z.string().regex(/^[a-z0-9-]*$/, 'API_PREFIX may only contain a-z, 0-9 and -').default(''),
   // Swagger UI at /docs. Off in production unless turned on.
   ENABLE_DOCS: z.enum(['true', 'false']).optional(),
   // Sign-in and sign-up attempts per client per minute.

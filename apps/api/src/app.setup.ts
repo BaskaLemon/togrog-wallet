@@ -11,6 +11,9 @@ export function configureApp(app: INestApplication, { docs = false } = {}) {
   const trustProxy = config.get('TRUST_PROXY', { infer: true });
   if (trustProxy !== false) app.getHttpAdapter().getInstance().set('trust proxy', trustProxy);
 
+  const prefix = config.get('API_PREFIX', { infer: true });
+  if (prefix) app.setGlobalPrefix(prefix);
+
   app.use(helmet());
   app.enableCors({ origin: config.get('CORS_ORIGINS', { infer: true }) });
   app.useGlobalPipes(new StandardSchemaValidationPipe());

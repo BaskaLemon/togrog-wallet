@@ -3,7 +3,8 @@ import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthenticationModule } from '@nestjs/authentication';
 import { AuthorizationModule } from '@nestjs/authorization';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { ClientThrottlerGuard } from './common/client-throttler.guard.js';
 import { createObserveModule } from '@nestjs/observe';
 import { validateEnv, type Env } from './config/env.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -48,6 +49,6 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     AdminModule,
     HealthModule,
   ],
-  providers: [ThrottlerGuard, { provide: APP_GUARD, useExisting: ThrottlerGuard }],
+  providers: [ClientThrottlerGuard, { provide: APP_GUARD, useExisting: ClientThrottlerGuard }],
 })
 export class AppModule {}

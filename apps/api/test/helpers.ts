@@ -1,18 +1,18 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { PasswordHasher } from '@nestjs/authentication';
-import { ThrottlerGuard } from '@nestjs/throttler';
 import request from 'supertest';
 import { randomUUID } from 'node:crypto';
 import { configureApp } from '../src/app.setup.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
+import { ClientThrottlerGuard } from '../src/common/client-throttler.guard.js';
 
 export async function createTestApp(): Promise<INestApplication> {
   const { AppModule } = await import('../src/app.module.js');
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(PasswordHasher)
     .useValue(new PasswordHasher({ logN: 10 })) // the production cost is ~0.3 s per hash
-    .overrideProvider(ThrottlerGuard)
+    .overrideProvider(ClientThrottlerGuard)
     .useValue({ canActivate: () => true })
     .compile();
   const app = moduleRef.createNestApplication();

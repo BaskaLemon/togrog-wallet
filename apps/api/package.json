@@ -1,7 +1,7 @@
 {
   "name": "togrog-wallet-api",
   "version": "0.0.1",
-  "description": "T\u00f6gr\u00f6g Wallet API: accounts, transfers and an audited double-entry ledger",
+  "description": "Tögrög Wallet API: accounts, transfers and an audited double-entry ledger",
   "author": "",
   "private": true,
   "license": "UNLICENSED",
@@ -24,7 +24,9 @@
     "db:migrate": "prisma migrate deploy",
     "db:check-drift": "prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code",
     "seed": "bun scripts/seed.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "postinstall": "prisma generate",
+    "vercel-build": "prisma migrate deploy && nest build"
   },
   "dependencies": {
     "@nestjs/authentication": "^1.0.0",

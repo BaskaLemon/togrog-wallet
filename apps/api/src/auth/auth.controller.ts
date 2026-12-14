@@ -1,6 +1,6 @@
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { Public } from '@nestjs/authentication';
-import { Throttle } from '@nestjs/throttler';
+import { Throttle } from '../common/client-throttler.guard.js';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AuthService } from './auth.service.js';
 import {

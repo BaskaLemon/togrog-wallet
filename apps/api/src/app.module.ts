@@ -3,7 +3,6 @@ import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthenticationModule } from '@nestjs/authentication';
 import { AuthorizationModule } from '@nestjs/authorization';
-import { ThrottlerModule } from '@nestjs/throttler';
 import { ClientThrottlerGuard } from './common/client-throttler.guard.js';
 import { createObserveModule } from '@nestjs/observe';
 import { validateEnv, type Env } from './config/env.js';
@@ -26,7 +25,6 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       serviceId: 'togrog-wallet-api',
     }),
     ConfigModule.forRoot({ isGlobal: true, cache: true, validate: validateEnv }),
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
     PrismaModule,
     AuditModule,
     // Order matters: authentication's guard sets the user that authorization's guard reads.

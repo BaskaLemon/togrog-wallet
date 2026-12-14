@@ -13,4 +13,9 @@ async function bootstrap() {
   const port = config.get('PORT', { infer: true });
   await app.listen(port);
 }
-await bootstrap();
+// Not awaited at the top level: Vercel loads this file and takes over the server once listen() is
+// called, so a top-level await on listen() would keep the module from ever finishing loading.
+bootstrap().catch((err: unknown) => {
+  console.error(err);
+  process.exit(1);
+});
